@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- FVG detection (bullish/bearish three-candle gaps) with a middle-candle
+  body-ratio filter.
+- Order-block detection from swing pivots at internal (±5) and swing
+  (±50) scales, keeping only the most recent 5 live zones per group
+  armed (older untouched zones expire).
+- Single-use zones: first touch permanently invalidates a zone; a filled
+  probe order cancels all other live probe orders.
+- Layered entries: each touched zone is split into N evenly spaced
+  layers (default 5, hard cap 20) with a fixed lot size per layer.
+- Take-profit at filled margin × ROI; liquidation when floating loss
+  reaches equity.
+- Fixed-principal wallet model with profit withdrawal at a configurable
+  multiplier and principal replenishment after liquidation.
+- Fees, adverse slippage, and per-candle funding / overnight interest.
+- Metrics: win rate, expectancy, profit factor, Sharpe ratio, max
+  drawdown, plus breakdowns by filled layers and trend strength.
+- Validated CSV loading, seeded synthetic data generation, JSON config
+  with strict validation, and a `backtest` / `zones` CLI producing JSON
+  or Markdown reports.

@@ -10,9 +10,16 @@ from .engine import BacktestEngine, BacktestResult, Wallet
 from .exceptions import ConfigError, DataError, SMCError, ValidationError
 from .indicators import detect_fvg, detect_order_blocks, detect_zones
 from .metrics import compute_metrics
+from .html_report import render_html_report, write_html_report
 from .models import Candle, Trade, Zone
+from .montecarlo import MonteCarloResult, bootstrap_trades, shuffle_equity
+from .optimization import WalkForwardResult, parameter_grid, walk_forward_optimize
+from .orderflow import (Sweep, candle_delta, cumulative_delta, detect_sweeps, liquidity_pools)
+from .plugins import Signal, list_plugins, register_plugin, run_plugins
+from .timeframe import filter_zones_by_bias, htf_bias, mtf_confluence, resample
+from .validation import DataQualityReport, validate_candles
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "BacktestEngine",
@@ -32,5 +39,10 @@ __all__ = [
     "detect_order_blocks",
     "detect_zones",
     "generate_synthetic",
-    "load_csv",
+    "load_csv", "resample", "htf_bias", "mtf_confluence", "filter_zones_by_bias",
+    "Sweep", "candle_delta", "cumulative_delta", "detect_sweeps", "liquidity_pools",
+    "validate_candles", "DataQualityReport", "parameter_grid", "walk_forward_optimize",
+    "WalkForwardResult", "bootstrap_trades", "shuffle_equity", "MonteCarloResult",
+    "Signal", "register_plugin", "list_plugins", "run_plugins",
+    "render_html_report", "write_html_report",
 ]

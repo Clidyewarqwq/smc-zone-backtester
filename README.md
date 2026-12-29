@@ -46,6 +46,40 @@ fixed lot size per layer.
 - **CLI + library API**, validated CSV loading, seeded synthetic data,
   strict JSON config validation, JSON/Markdown reports.
 
+## Advanced features (0.2.0)
+
+- **Multi-timeframe** (`timeframe`) — resampling, closed-bar-only HTF EMA
+  bias (no look-ahead), weighted MTF confluence, zone filtering by bias.
+- **Order-flow proxies & liquidity sweeps** (`orderflow`) — signed-volume
+  delta, CVD, delta divergence, equal-high/low liquidity pools, sweep
+  detection (wick beyond range + close back inside), absorption and
+  displacement gauges. OHLCV proxies, not tick data.
+- **Data validation** (`validation`) — quality score covering gaps,
+  duplicates, out-of-order bars, zero-volume/flat/stale bars and robust
+  return outliers; `strict=True` fails the run below a score of 80.
+- **Walk-forward optimisation** (`optimization`) — grid search fitted on
+  each train window only, judged untouched out-of-sample, with expectancy
+  decay and parameter-stability reporting.
+- **Monte Carlo** (`montecarlo`) — block-bootstrap of trade PnL: equity
+  and drawdown percentiles, profit/ruin probabilities.
+- **Plugin strategies** (`plugins`) — register any object with
+  `name` + `generate(candles)`; built-ins: sweep reversal, momentum
+  breakout, mean reversion.
+- **HTML report** (`html_report`) — self-contained page with inline
+  SVG equity/drawdown charts, metric cards and a trades table.
+
+```python
+from smc_zone_backtester import (generate_synthetic, validate_candles,
+    mtf_confluence, detect_sweeps, run_plugins, bootstrap_trades)
+candles = generate_synthetic(1200, seed=42)
+print(validate_candles(candles).to_dict())
+print(mtf_confluence(candles, [4, 12, 48])[-1].to_dict())
+print(len(detect_sweeps(candles)), len(run_plugins(candles)))
+```
+
+Full tour: `docs/advanced.md` and `examples/advanced_demo.py`.
+
+
 ## Install
 
 ```bash

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- `timeframe`: multi-timeframe resampling, closed-bar HTF bias, MTF confluence, zone filtering.
+- `orderflow`: delta/CVD proxies, liquidity pools, liquidity-sweep detection, absorption/displacement.
+- `validation`: data-quality scoring (gaps, duplicates, outliers, stale/zero-volume bars).
+- `optimization`: walk-forward grid optimisation with OOS decay and parameter stability.
+- `montecarlo`: block-bootstrap trade resampling, ruin/profit probabilities.
+- `plugins`: strategy plugin registry (sweep reversal, momentum breakout, mean reversion).
+- `html_report`: self-contained HTML report with inline SVG charts.
+- `docs/advanced.md`, `examples/advanced_demo.py`, 20 new tests (65 total).
+
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

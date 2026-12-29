@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smc-zone-backtester"
+version = "0.1.0"
+description = "Layered SMC zone (FVG / order block) backtester in pure-stdlib Python"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "smc-zone-backtester contributors" }]
+keywords = ["backtesting", "trading", "smc", "fvg", "order-block", "quant"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+smc-backtest = "smc_zone_backtester.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/smc-zone-backtester"
+Repository = "https://github.com/OWNER/smc-zone-backtester"
+Issues = "https://github.com/OWNER/smc-zone-backtester/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

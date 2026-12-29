@@ -87,3 +87,38 @@ class MeanReversionPlugin:
 
 for _p in (SweepReversalPlugin(), MomentumBreakoutPlugin(), MeanReversionPlugin()):
     register_plugin(_p)
+
+# --- 0.3.0: dynamic plugin loading + manifest validation ---
+
+def validate_plugin(plugin) -> dict:
+    """Structural check of the plugin contract; returns a manifest dict."""
+    name = getattr(plugin, "name", None)
+    if not isinstance(name, str) or not name.strip():
+        raise ValidationError("plugin needs a non-empty string name")
+    if not callable(getattr(plugin, "generate", None)):
+        raise ValidationError(f"plugin {name!r} needs generate(candles)")
+    return {"name": name, "type": type(plugin).__name__,
+            "module": type(plugin).__module__,
+            "version": str(getattr(plugin, "version", "0")),
+            "description": str(getattr(plugin, "description", ""))}
+
+def load_plugin(spec: str, *, replace: bool = False):
+    """Load ``module:attr`` (instance, class, or factory) and register it.
+
+    Example: ``load_plugin("my_strategies:SweepV2")``.  Loading code is
+    executing code -- only load specs you trust.
+    """
+    import importlib
+    if ":" not in spec:
+        raise ValidationError("spec must be 'module:attr'")
+    mod_name, attr = spec.split(":", 1)
+    try:
+        obj = getattr(importlib.import_module(mod_name), attr)
+    except (ImportError, AttributeError) as exc:
+        raise ValidationError(f"cannot load plugin {spec!r}: {exc}") from exc
+    plugin = obj() if isinstance(obj, type) else obj
+    validate_plugin(plugin)
+    return register_plugin(plugin, replace=replace)
+
+def plugin_manifests() -> list[dict]:
+    return [validate_plugin(get_plugin(n)) for n in list_plugins()]

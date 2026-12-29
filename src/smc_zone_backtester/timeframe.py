@@ -75,3 +75,42 @@ def filter_zones_by_bias(zones: list[Zone], bias: list[int], *, allow_neutral: b
         if b == 0 and allow_neutral: kept.append(z)
         elif (b > 0 and z.direction == "long") or (b < 0 and z.direction == "short"): kept.append(z)
     return kept
+
+# --- 0.3.0: explicit no-look-ahead guards (metamorphic, machine-checked) ---
+
+def closed_htf_bars_available(base_index: int, factor: int) -> int:
+    """How many HTF bars are fully closed before base bar ``base_index``."""
+    if factor < 1: raise ValidationError("factor must be >= 1")
+    if base_index < 0: raise ValidationError("base_index must be >= 0")
+    return base_index // factor
+
+def htf_available_at(base_index: int, factor: int) -> int:
+    """First base index at which the HTF bar containing ``base_index`` is usable."""
+    if factor < 1: raise ValidationError("factor must be >= 1")
+    return (base_index // factor + 1) * factor
+
+def audit_no_lookahead(candles: list[Candle], factors: list[int], *,
+                       fast: int = 5, slow: int = 20,
+                       cuts: list[int] | None = None) -> dict:
+    """Metamorphic audit: truncating the future must not change the past.
+
+    For each cut point, recompute MTF confluence on ``candles[:cut]`` and
+    require it to equal the full-series prefix.  Any mismatch is proof of
+    look-ahead leakage.  This is a test you run on *your* pipeline, not a
+    claim you take on faith.
+    """
+    full = mtf_confluence(candles, factors, fast=fast, slow=slow)
+    points = cuts or sorted({max(1, len(candles) // 4), max(1, len(candles) // 2),
+                             max(1, 3 * len(candles) // 4), len(candles)})
+    violations = []
+    for cut in points:
+        if not 1 <= cut <= len(candles):
+            raise ValidationError(f"cut {cut} out of range")
+        prefix = mtf_confluence(candles[:cut], factors, fast=fast, slow=slow)
+        for i, (a, b) in enumerate(zip(prefix, full)):
+            if a.score != b.score or a.votes != b.votes:
+                violations.append({"cut": cut, "index": i,
+                                   "prefix_score": a.score, "full_score": b.score})
+                break
+    return {"factors": list(factors), "cuts": points,
+            "violations": violations, "ok": not violations}

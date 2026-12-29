@@ -18,8 +18,15 @@ from .orderflow import (Sweep, candle_delta, cumulative_delta, detect_sweeps, li
 from .plugins import Signal, list_plugins, register_plugin, run_plugins
 from .timeframe import filter_zones_by_bias, htf_bias, mtf_confluence, resample
 from .validation import DataQualityReport, validate_candles
+from .core.events import (Event, EventBus, assert_no_lookahead, check_stream,
+                          events_from_result, events_from_sweeps)
+from .orderflow import (enriched_sweeps, footprint_proxy, orderflow_profile,
+                        sweep_quality, cvd_slope)
+from .timeframe import audit_no_lookahead, closed_htf_bars_available, htf_available_at
+from .runtime.portfolio import PortfolioResult, SleeveResult, run_portfolio
+from .plugins import load_plugin, plugin_manifests, validate_plugin
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "BacktestEngine",
@@ -45,4 +52,10 @@ __all__ = [
     "WalkForwardResult", "bootstrap_trades", "shuffle_equity", "MonteCarloResult",
     "Signal", "register_plugin", "list_plugins", "run_plugins",
     "render_html_report", "write_html_report",
+    "Event", "EventBus", "assert_no_lookahead", "check_stream",
+    "events_from_result", "events_from_sweeps", "enriched_sweeps",
+    "footprint_proxy", "orderflow_profile", "sweep_quality", "cvd_slope",
+    "audit_no_lookahead", "closed_htf_bars_available", "htf_available_at",
+    "PortfolioResult", "SleeveResult", "run_portfolio",
+    "load_plugin", "plugin_manifests", "validate_plugin",
 ]

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- Layered packages `core`/`analysis`/`runtime`/`reporting` + `docs/architecture.md` + `AGENTS.md`.
+- `core.events`: typed event stream, `EventBus` pub/sub, JSONL replay, look-ahead audit.
+- Order flow: footprint proxy, volume profile (POC/value area), CVD slope, enriched liquidity sweeps.
+- MTF guards: `htf_available_at`, metamorphic `audit_no_lookahead`.
+- `runtime.portfolio`: multi-symbol portfolio backtest with sleeves, correlation, contributions.
+- Plugin loader/manifests; `examples/composite_demo.py`; expanded test suite (88 total).
+
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

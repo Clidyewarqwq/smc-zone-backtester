@@ -80,6 +80,48 @@ print(len(detect_sweeps(candles)), len(run_plugins(candles)))
 Full tour: `docs/advanced.md` and `examples/advanced_demo.py`.
 
 
+## Architecture & composite features (0.3.0)
+
+Layered packages (dsh-Go style; dependencies point one way, facts travel
+as typed events) -- full map in [`docs/architecture.md`](docs/architecture.md),
+agent rules in [`AGENTS.md`](AGENTS.md):
+
+```
+reporting/  metrics + JSON/Markdown/HTML     runtime/  engine, portfolio, plugins
+analysis/   indicators, order flow, MTF      core/     models, config, EventBus
+```
+
+- **Event stream** (`core.events`) — immutable `Event(kind, index, payload,
+  symbol, available_at)`; `available_at > index` *is* look-ahead and
+  `check_stream()` audits it. `EventBus` pub/sub with failure isolation and
+  JSONL replay; builders for bars/zones/sweeps/signals/results.
+- **Order-flow profile** — `footprint_proxy`, `orderflow_profile` (POC +
+  70% value area), `cvd_slope`, and `enriched_sweeps`: liquidity sweeps
+  scored by wick, volume, equal-high/low pool proximity, delta confirmation
+  and closed-bar MTF agreement. OHLCV proxies, labelled as such.
+- **Multi-timeframe, provably no look-ahead** — `htf_available_at`,
+  `closed_htf_bars_available`, and `audit_no_lookahead()`: a metamorphic
+  audit where truncating the future must not change the past.
+- **Portfolio backtest** — `run_portfolio({symbol: candles}, weights=...)`:
+  independent capital sleeves (no shared margin to hide a liquidation),
+  bar-aligned aggregate equity, contribution, correlation matrix,
+  diversification ratio, merged symbol-tagged event stream.
+- **Plugins, loadable** — `load_plugin("module:attr")`, `validate_plugin`,
+  `plugin_manifests` on top of the 0.2 registry.
+
+```python
+from smc_zone_backtester import (EventBus, audit_no_lookahead,
+    enriched_sweeps, generate_synthetic, orderflow_profile, run_portfolio)
+aaa, bbb = generate_synthetic(600, seed=1), generate_synthetic(500, seed=2)
+print(orderflow_profile(aaa)["poc_price"], len(enriched_sweeps(aaa, mtf_factors=[4, 12])))
+print(audit_no_lookahead(aaa, [4, 12])["ok"])
+bus = EventBus()
+pf = run_portfolio({"AAA": aaa, "BBB": bbb}, weights={"AAA": 3, "BBB": 1}, bus=bus)
+print(pf.to_dict()["net_profit"], len(bus), bus.counts())
+```
+
+Tour: `examples/composite_demo.py`. Pre-0.3 flat imports keep working.
+
 ## Install
 
 ```bash
